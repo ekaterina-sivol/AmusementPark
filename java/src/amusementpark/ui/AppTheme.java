@@ -71,8 +71,12 @@ public class AppTheme {
         // Кнопки
         UIManager.put("Button.background", WHITE);
         UIManager.put("Button.foreground", TEXT);
-        UIManager.put("Button.default.background", ACCENT);
-        UIManager.put("Button.default.foreground", WHITE);
+
+        UIManager.put("Button.default.background", SOFT_ACCENT);
+        UIManager.put("Button.default.foreground", TEXT);
+        UIManager.put("Button.default.focusedBackground", SOFT_ACCENT);
+        UIManager.put("Button.default.hoverBackground", GOLD);
+        UIManager.put("Button.default.pressedBackground", BORDER);
 
         UIManager.put("Button.margin",
             new Insets(8, 16, 8, 16));
