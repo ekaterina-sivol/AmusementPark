@@ -27,7 +27,7 @@ public class MainFrame extends JFrame {
 
         tabs.addTab(
             "Продажа билетов",
-            createPlaceholder("Регистрация продажи")
+            new SalePanel()
         );
 
         tabs.addTab(
