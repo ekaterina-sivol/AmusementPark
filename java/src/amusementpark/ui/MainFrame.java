@@ -5,6 +5,8 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.JLabel;
 
+import java.awt.Dimension;
+
 // Главное окно приложения
 public class MainFrame extends JFrame {
 
@@ -13,26 +15,35 @@ public class MainFrame extends JFrame {
         setTitle("Парк развлечений — учёт продажи билетов");
 
         setSize(1100, 650);
-        setMinimumSize(new java.awt.Dimension(850, 500));
+        setMinimumSize(new Dimension(850, 500));
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JTabbedPane tabs = new JTabbedPane();
 
+        AttractionPanel attractionPanel =
+            new AttractionPanel();
+
+        SalePanel salePanel =
+            new SalePanel();
+
+        HistoryPanel historyPanel =
+            new HistoryPanel();
+
         tabs.addTab(
             "Аттракционы",
-            new AttractionPanel()
+            attractionPanel
         );
 
         tabs.addTab(
             "Продажа билетов",
-            new SalePanel()
+            salePanel
         );
 
         tabs.addTab(
             "История продаж",
-            createPlaceholder("История продаж")
+            historyPanel
         );
 
         tabs.addTab(
@@ -40,10 +51,29 @@ public class MainFrame extends JFrame {
             createPlaceholder("Статистика продаж")
         );
 
+        // Автоматическое обновление при смене вкладки
+        tabs.addChangeListener(e -> {
+
+            int index = tabs.getSelectedIndex();
+
+            if (index == 0) {
+
+                attractionPanel.loadAttractions();
+
+            } else if (index == 1) {
+
+                salePanel.loadAttractions();
+
+            } else if (index == 2) {
+
+                historyPanel.loadSales();
+            }
+        });
+
         add(tabs);
     }
 
-    // Временное содержимое вкладок
+    // Временное содержимое вкладки статистики
     private JPanel createPlaceholder(String text) {
 
         JPanel panel = new JPanel();
