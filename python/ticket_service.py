@@ -5,8 +5,13 @@ def check_availability(attraction):
 
 # Проверка возраста и роста посетителя
 def check_restrictions(attraction, age, height):
-    if age < 0 or height <= 0:
-        return False, "Некорректный возраст или рост."
+    # Проверка допустимого возраста посетителя
+    if age < 0 or age > 120:
+        return False, "Возраст должен быть от 0 до 120 лет."
+
+    # Проверка допустимого роста посетителя
+    if height < 40 or height > 230:
+        return False, "Рост должен быть от 40 до 230 см."
 
     if age < attraction["min_age"]:
         return False, "Не соблюдено ограничение по возрасту."

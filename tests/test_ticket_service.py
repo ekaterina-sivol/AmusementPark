@@ -74,6 +74,43 @@ class TestTicketService(unittest.TestCase):
         visitors = [{"age": -1, "height": 0}]
         allowed, _ = check_sale(self.attraction, visitors)
         self.assertFalse(allowed)
+        # Слишком большой возраст
+    def test_age_above_maximum(self):
+        visitors = [{"age": 121, "height": 180}]
+        allowed, _ = check_sale(self.attraction, visitors)
+        self.assertFalse(allowed)
+
+    # Отрицательный возраст
+    def test_age_below_minimum(self):
+        visitors = [{"age": -1, "height": 180}]
+        allowed, _ = check_sale(self.attraction, visitors)
+        self.assertFalse(allowed)
+
+    # Слишком большой рост
+    def test_height_above_maximum(self):
+        visitors = [{"age": 25, "height": 231}]
+        allowed, _ = check_sale(self.attraction, visitors)
+        self.assertFalse(allowed)
+
+    # Слишком маленький рост
+    def test_height_below_minimum(self):
+        visitors = [{"age": 25, "height": 39}]
+        allowed, _ = check_sale(self.attraction, visitors)
+        self.assertFalse(allowed)
+
+    # Максимальные допустимые значения
+    def test_maximum_visitor_values(self):
+        visitors = [{"age": 120, "height": 230}]
+        allowed, _ = check_sale(self.attraction, visitors)
+        self.assertTrue(allowed)
+
+    # Минимальные допустимые значения
+    def test_minimum_visitor_values(self):
+        self.attraction["min_age"] = 0
+        self.attraction["min_height"] = 0
+        visitors = [{"age": 0, "height": 40}]
+        allowed, _ = check_sale(self.attraction, visitors)
+        self.assertTrue(allowed)
 
     # Расчёт стоимости
     def test_calculate_total(self):
