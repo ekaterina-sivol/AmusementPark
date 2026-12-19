@@ -1,0 +1,35 @@
+# Java
+*.class
+bin/
+target/
+build/
+out/
+
+# Eclipse
+.metadata/
+.recommenders/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Local configuration
+.env
+
+# Temporary files
+*.tmp
+*.log
+Thumbs.db
+.DS_Store
