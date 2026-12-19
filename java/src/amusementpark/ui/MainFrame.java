@@ -22,7 +22,7 @@ public class MainFrame extends JFrame {
 
         tabs.addTab(
             "Аттракционы",
-            createPlaceholder("Список аттракционов")
+            new AttractionPanel()
         );
 
         tabs.addTab(
