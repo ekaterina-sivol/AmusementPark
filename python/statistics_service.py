@@ -1,11 +1,6 @@
-import sqlite3
-from pathlib import Path
 from datetime import date
-
-
-# Путь к базе данных
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "amusement_park.db"
+from psycopg.rows import dict_row
+from db_connection import get_connection
 
 
 # Получение продаж за выбранный период
@@ -13,30 +8,24 @@ def get_sales(start_date, end_date):
     if date.fromisoformat(start_date) > date.fromisoformat(end_date):
         raise ValueError("Некорректный период.")
 
-    connection = sqlite3.connect(DB_PATH)
-    connection.row_factory = sqlite3.Row
+    with get_connection() as connection:
+        with connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT
+                    attractions.name,
+                    sales.quantity,
+                    sales.total_price
+                FROM sales
+                JOIN attractions
+                    ON sales.attraction_id = attractions.id
+                WHERE CAST(sales.sale_date AS DATE)
+                    BETWEEN %s AND %s
+            """, (start_date, end_date))
 
-    try:
-        rows = connection.execute(
-            """
-            SELECT attractions.name,
-                   sales.quantity,
-                   sales.total_price
-            FROM sales
-            JOIN attractions
-                ON sales.attraction_id = attractions.id
-            WHERE date(sales.sale_date) BETWEEN ? AND ?
-            """,
-            (start_date, end_date)
-        ).fetchall()
-
-        return [dict(row) for row in rows]
-
-    finally:
-        connection.close()
+            return cursor.fetchall()
 
 
-# Формирование статистики продаж
+# Расчёт статистики продаж
 def calculate_statistics(sales):
     total_tickets = 0
     total_revenue = 0
@@ -49,10 +38,8 @@ def calculate_statistics(sales):
         total_tickets += quantity
         total_revenue += sale["total_price"]
 
-        # Подсчёт билетов по каждому аттракциону
         popularity[name] = popularity.get(name, 0) + quantity
 
-    # Определение наиболее популярного аттракциона
     most_popular = None
 
     if popularity:
@@ -67,24 +54,15 @@ def calculate_statistics(sales):
     }
 
 
-# Проверочный запуск
 if __name__ == "__main__":
     today = date.today().isoformat()
 
     sales = get_sales(today, today)
     statistics = calculate_statistics(sales)
 
-    print("Статистика продаж за", today)
     print("Количество продаж:", statistics["total_sales"])
-    print("Продано билетов:", statistics["total_tickets"])
-    print("Общая выручка:", statistics["total_revenue"], "руб.")
-
-    print(
-        "Самый популярный аттракцион:",
-        statistics["most_popular"] or "Нет продаж"
-    )
-
-    print("Количество билетов по аттракционам:")
-
-    for name, quantity in statistics["popularity"].items():
-        print(f"{name}: {quantity}")
+    print("Количество билетов:", statistics["total_tickets"])
+    print("Выручка:", statistics["total_revenue"], "руб.")
+    print("Популярность:", statistics["popularity"])
+    print("Самый популярный аттракцион:",
+          statistics["most_popular"])

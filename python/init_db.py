@@ -1,46 +1,36 @@
-import sqlite3
 from pathlib import Path
+from db_connection import get_connection
 
 
-# Пути к файлам базы данных
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "amusement_park.db"
+
 SCHEMA_PATH = BASE_DIR / "database" / "schema.sql"
 SEED_PATH = BASE_DIR / "database" / "seed.sql"
 
 
+# Создание и заполнение таблиц базы данных
 def init_database():
-    # Подключение к базе данных
-    connection = sqlite3.connect(DB_PATH)
+    schema = SCHEMA_PATH.read_text(encoding="utf-8-sig")
+    seed = SEED_PATH.read_text(encoding="utf-8-sig")
 
-    try:
-        # Включение проверки внешних ключей
-        connection.execute("PRAGMA foreign_keys = ON")
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(schema)
+            cursor.execute(seed)
 
-        # Создание таблиц
-        connection.executescript(
-            SCHEMA_PATH.read_text(encoding="utf-8-sig")
-        )
+            cursor.execute("SELECT COUNT(*) FROM categories")
+            categories_count = cursor.fetchone()[0]
 
-        # Добавление начальных данных
-        connection.executescript(
-            SEED_PATH.read_text(encoding="utf-8-sig")
-        )
+            cursor.execute("SELECT COUNT(*) FROM attractions")
+            attractions_count = cursor.fetchone()[0]
 
-        connection.commit()
+            cursor.execute("SELECT COUNT(*) FROM sales")
+            sales_count = cursor.fetchone()[0]
 
-        print("База данных успешно создана.")
-
-        # Проверка количества записей
-        for table in ("categories", "attractions", "sales"):
-            count = connection.execute(
-                f"SELECT COUNT(*) FROM {table}"
-            ).fetchone()[0]
-
-            print(f"{table}: {count}")
-
-    finally:
-        connection.close()
+    print("База данных успешно инициализирована.")
+    print("Количество категорий:", categories_count)
+    print("Количество аттракционов:", attractions_count)
+    print("Количество продаж:", sales_count)
 
 
 if __name__ == "__main__":
