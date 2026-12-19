@@ -1,49 +1,86 @@
 package amusementpark.database;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.HashMap;
+import java.util.Map;
 
 public class DatabaseConnection {
 
-    // Поиск файла базы данных
-    private static Path findDatabase() throws SQLException {
+    // Поиск конфигурационного файла
+    private static Path findConfig() throws SQLException {
+
         Path current = Paths.get("").toAbsolutePath();
 
         while (current != null) {
-            Path database = current.resolve(
-                "database/amusement_park.db"
-            );
+            Path config = current.resolve(".env");
 
-            if (Files.isRegularFile(database)) {
-                return database;
+            if (Files.isRegularFile(config)) {
+                return config;
             }
 
             current = current.getParent();
         }
 
-        throw new SQLException("Файл базы данных не найден.");
+        throw new SQLException("Файл .env не найден.");
     }
 
-    // Подключение к SQLite
-    public static Connection getConnection() throws SQLException {
-        Path database = findDatabase();
+    // Чтение параметров подключения
+    private static Map<String, String> loadConfig()
+            throws SQLException {
 
-        Connection connection = DriverManager.getConnection(
-            "jdbc:sqlite:" + database
-        );
+        Map<String, String> config = new HashMap<>();
 
-        try (Statement statement = connection.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON");
-        } catch (SQLException e) {
-            connection.close();
-            throw e;
+        try {
+            for (String line : Files.readAllLines(
+                    findConfig(), StandardCharsets.UTF_8)) {
+
+                line = line.replace("\uFEFF", "").trim();
+
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+                String[] parts = line.split("=", 2);
+
+                if (parts.length == 2) {
+                    config.put(
+                        parts[0].trim(),
+                        parts[1].trim()
+                    );
+                }
+            }
+
+        } catch (IOException e) {
+            throw new SQLException(
+                "Ошибка чтения конфигурации.", e
+            );
         }
 
-        return connection;
+        return config;
+    }
+
+    // Подключение к PostgreSQL
+    public static Connection getConnection()
+            throws SQLException {
+
+        Map<String, String> config = loadConfig();
+
+        String url = "jdbc:postgresql://"
+                + config.get("DB_HOST") + ":"
+                + config.get("DB_PORT") + "/"
+                + config.get("DB_NAME");
+
+        return DriverManager.getConnection(
+            url,
+            config.get("DB_USER"),
+            config.get("DB_PASSWORD")
+        );
     }
 }

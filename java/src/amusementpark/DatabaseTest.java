@@ -18,21 +18,27 @@ public class DatabaseTest {
                 connection.createStatement();
 
             ResultSet result = statement.executeQuery(
-                "SELECT name, price FROM attractions"
+                "SELECT name, price FROM attractions ORDER BY id"
             )
         ) {
-            System.out.println("Подключение к SQLite успешно.");
+
+            System.out.println(
+                "Подключение к PostgreSQL успешно."
+            );
+
             System.out.println("Список аттракционов:");
 
             while (result.next()) {
                 System.out.println(
-                    result.getString("name") + " - "
+                    result.getString("name") + " — "
                     + result.getInt("price") + " руб."
                 );
             }
 
         } catch (SQLException e) {
-            System.out.println("Ошибка: " + e.getMessage());
+            System.out.println(
+                "Ошибка подключения: " + e.getMessage()
+            );
         }
     }
 }
