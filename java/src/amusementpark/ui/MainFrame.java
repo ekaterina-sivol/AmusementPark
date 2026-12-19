@@ -20,7 +20,7 @@ public class MainFrame extends JFrame {
         setTitle("Amusement Park — билетная касса");
 
         setSize(1150, 780);
-        setMinimumSize(new Dimension(950, 650));
+        setMinimumSize(new Dimension(1150, 650));
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);

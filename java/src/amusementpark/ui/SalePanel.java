@@ -11,16 +11,24 @@ import amusementpark.service.PythonService;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-
+import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 // Вкладка продажи билетов
 public class SalePanel extends JPanel {
+
+    // Цветовая палитра приложения
+    private static final Color GREEN = new Color(36, 65, 53);
+    private static final Color CREAM = new Color(247, 241, 229);
+    private static final Color PAPER = new Color(253, 251, 245);
+    private static final Color BEIGE = new Color(238, 226, 204);
+    private static final Color GOLD = new Color(233, 189, 120);
+    private static final Color RED = new Color(180, 83, 61);
+    private static final Color MUTED = new Color(117, 105, 88);
+    private static final Color LINE = new Color(218, 210, 192);
+    private static final Color SUCCESS = new Color(72, 118, 83);
 
     private final AttractionRepository attractionRepository =
         new AttractionRepository();
@@ -45,55 +53,52 @@ public class SalePanel extends JPanel {
     private final JLabel priceLabel = new JLabel("-");
     private final JLabel restrictionsLabel = new JLabel("-");
     private final JLabel availabilityLabel = new JLabel("-");
+
+    private final JLabel ticketName = new JLabel("-");
+    private final JLabel ticketPrice = new JLabel("-");
+    private final JLabel ticketQuantity = new JLabel("1");
     private final JLabel totalLabel = new JLabel("-");
+    private final JLabel statusLabel =
+        new JLabel("Ожидает проверки");
 
     private final DefaultTableModel visitorModel;
     private final JTable visitorTable;
 
     public SalePanel() {
 
-        setLayout(new BorderLayout(10, 10));
+        setLayout(new BorderLayout(15, 15));
+        setBackground(CREAM);
 
         setBorder(
-            BorderFactory.createEmptyBorder(15, 15, 15, 15)
+            BorderFactory.createEmptyBorder(20, 25, 20, 25)
         );
 
-        // Верхняя часть вкладки
-        JPanel top = new JPanel(new BorderLayout(10, 10));
+        // Заголовок страницы
+        JPanel heading = new JPanel();
+        heading.setOpaque(false);
+        heading.setLayout(
+            new BoxLayout(heading, BoxLayout.Y_AXIS)
+        );
 
         JLabel title = new JLabel("Продажа билетов");
 
         title.setFont(
-            title.getFont().deriveFont(20f)
+            new Font("Georgia", Font.BOLD, 24)
         );
 
-        top.add(title, BorderLayout.NORTH);
+        title.setForeground(GREEN);
 
-        JPanel fields = new JPanel(
-            new GridLayout(0, 2, 10, 10)
+        JLabel subtitle = new JLabel(
+            "Оформление заказа и проверка ограничений"
         );
 
-        fields.add(new JLabel("Аттракцион:"));
-        fields.add(attractionBox);
+        subtitle.setForeground(MUTED);
 
-        fields.add(new JLabel("Цена билета:"));
-        fields.add(priceLabel);
+        heading.add(title);
+        heading.add(Box.createVerticalStrut(5));
+        heading.add(subtitle);
 
-        fields.add(new JLabel("Ограничения:"));
-        fields.add(restrictionsLabel);
-
-        fields.add(new JLabel("Доступность:"));
-        fields.add(availabilityLabel);
-
-        fields.add(new JLabel("Количество билетов:"));
-        fields.add(quantitySpinner);
-
-        fields.add(new JLabel("Способ оплаты:"));
-        fields.add(paymentBox);
-
-        top.add(fields, BorderLayout.CENTER);
-
-        add(top, BorderLayout.NORTH);
+        add(heading, BorderLayout.NORTH);
 
         // Таблица посетителей
         visitorModel = new DefaultTableModel(
@@ -104,7 +109,6 @@ public class SalePanel extends JPanel {
             },
             0
         ) {
-
             @Override
             public boolean isCellEditable(
                 int row, int column
@@ -115,54 +119,56 @@ public class SalePanel extends JPanel {
 
         visitorTable = new JTable(visitorModel);
 
-        visitorTable.setRowHeight(28);
+        visitorTable.setRowHeight(32);
+        visitorTable.setBackground(PAPER);
+        visitorTable.setForeground(GREEN);
+        visitorTable.setGridColor(LINE);
 
         visitorTable.getTableHeader()
             .setReorderingAllowed(false);
 
-        JPanel visitorPanel = new JPanel(
-            new BorderLayout(5, 5)
+        visitorTable.getTableHeader()
+            .setBackground(BEIGE);
+
+        visitorTable.getTableHeader()
+            .setForeground(GREEN);
+
+        visitorTable.putClientProperty(
+            "terminateEditOnFocusLost", true
         );
 
-        visitorPanel.setBorder(
-            BorderFactory.createTitledBorder(
-                "Данные посетителей"
-            )
+                // Основные области вкладки
+        JPanel content = new JPanel(
+            new BorderLayout(18, 0)
         );
 
-        visitorPanel.add(
-            new JScrollPane(visitorTable),
+        content.setOpaque(false);
+
+        JPanel orderPanel = createOrderPanel();
+
+        JScrollPane orderScroll =
+            new JScrollPane(orderPanel);
+
+        orderScroll.setBorder(null);
+
+        orderScroll.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        orderScroll.getVerticalScrollBar()
+            .setUnitIncrement(16);
+
+        content.add(
+            orderScroll,
             BorderLayout.CENTER
         );
 
-        add(visitorPanel, BorderLayout.CENTER);
-
-        // Нижняя часть вкладки
-        JPanel bottom = new JPanel(
-            new FlowLayout(FlowLayout.LEFT, 15, 10)
+        content.add(
+            createTicketPanel(),
+            BorderLayout.EAST
         );
 
-        JButton refreshButton =
-            new JButton("Обновить аттракционы");
-
-        JButton calculateButton =
-            new JButton("Проверить и рассчитать");
-
-        JButton saleButton =
-            new JButton("Зарегистрировать продажу");
-
-        totalLabel.setFont(
-            totalLabel.getFont().deriveFont(20f)
-        );
-
-        bottom.add(refreshButton);
-        bottom.add(calculateButton);
-        bottom.add(saleButton);
-        bottom.add(new JLabel("Итого:"));
-        bottom.add(totalLabel);
-
-        add(bottom, BorderLayout.SOUTH);
-
+        add(content, BorderLayout.CENTER);
         // Обработка действий пользователя
         attractionBox.addActionListener(
             e -> updateAttractionInfo()
@@ -173,8 +179,135 @@ public class SalePanel extends JPanel {
         );
 
         visitorModel.addTableModelListener(
-            e -> totalLabel.setText("-")
+            e -> resetCalculation()
         );
+
+        updateVisitorRows();
+        loadAttractions();
+    }
+
+    // Левая область оформления заказа
+    private JPanel createOrderPanel() {
+
+        JPanel panel = new JPanel(
+            new BorderLayout(12, 12)
+        );
+
+        panel.setBackground(PAPER);
+
+        panel.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(LINE),
+                BorderFactory.createEmptyBorder(
+                    15, 18, 15, 18
+                )
+            )
+        );
+
+        JPanel top = new JPanel(
+            new BorderLayout(10, 10)
+        );
+
+        top.setOpaque(false);
+
+        top.add(
+            sectionTitle("01 / ПАРАМЕТРЫ ЗАКАЗА"),
+            BorderLayout.NORTH
+        );
+
+        JPanel fields = new JPanel(
+            new GridBagLayout()
+        );
+
+        fields.setOpaque(false);
+
+        addField(fields, 0, "Аттракцион", attractionBox);
+        addField(fields, 1, "Цена билета", priceLabel);
+        addField(fields, 2, "Ограничения", restrictionsLabel);
+        addField(fields, 3, "Доступность", availabilityLabel);
+        addField(fields, 4, "Количество билетов", quantitySpinner);
+
+        top.add(fields, BorderLayout.CENTER);
+
+        panel.add(top, BorderLayout.NORTH);
+
+        // Данные посетителей
+        JPanel visitors = new JPanel(
+            new BorderLayout(8, 8)
+        );
+
+        visitors.setOpaque(false);
+
+        JPanel visitorHeading = new JPanel();
+        visitorHeading.setOpaque(false);
+
+        visitorHeading.setLayout(
+            new BoxLayout(
+                visitorHeading,
+                BoxLayout.Y_AXIS
+            )
+        );
+
+        visitorHeading.add(
+            sectionTitle("02 / ДАННЫЕ ПОСЕТИТЕЛЕЙ")
+        );
+
+        visitorHeading.add(
+            Box.createVerticalStrut(5)
+        );
+
+        JLabel hint = new JLabel(
+            "Укажите возраст и рост каждого посетителя."
+        );
+
+        hint.setForeground(MUTED);
+
+        visitorHeading.add(hint);
+
+        visitors.add(
+            visitorHeading,
+            BorderLayout.NORTH
+        );
+
+        JScrollPane tableScroll =
+            new JScrollPane(visitorTable);
+	tableScroll.setPreferredSize(
+    		new Dimension(400, 180)
+	);
+
+	tableScroll.setMinimumSize(
+    		new Dimension(200, 150)
+	);
+
+        tableScroll.setBorder(
+            BorderFactory.createLineBorder(LINE)
+        );
+
+        tableScroll.getViewport()
+            .setBackground(PAPER);
+
+        visitors.add(
+            tableScroll,
+            BorderLayout.CENTER
+        );
+
+        panel.add(visitors, BorderLayout.CENTER);
+
+        // Кнопки проверки и обновления
+        JPanel buttons = new JPanel(
+            new FlowLayout(FlowLayout.LEFT, 8, 0)
+        );
+
+        buttons.setOpaque(false);
+
+        JButton refreshButton =
+            new JButton("Обновить аттракционы");
+
+        JButton calculateButton =
+            new JButton("Проверить и рассчитать");
+
+        calculateButton.setBackground(BEIGE);
+        calculateButton.setForeground(GREEN);
 
         refreshButton.addActionListener(
             e -> loadAttractions()
@@ -184,12 +317,380 @@ public class SalePanel extends JPanel {
             e -> calculateSale()
         );
 
+        buttons.add(refreshButton);
+        buttons.add(calculateButton);
+
+        panel.add(buttons, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    // Правая область в виде билета
+    private JPanel createTicketPanel() {
+
+        JPanel ticket = new JPanel(
+            new BorderLayout()
+        );
+
+        ticket.setBackground(PAPER);
+
+        ticket.setPreferredSize(
+            new Dimension(320, 0)
+        );
+
+        ticket.setBorder(
+            BorderFactory.createLineBorder(LINE)
+        );
+
+        // Верхняя часть билета
+        JPanel header = new JPanel();
+
+        header.setBackground(GREEN);
+
+        header.setLayout(
+            new BoxLayout(header, BoxLayout.Y_AXIS)
+        );
+
+        header.setBorder(
+            BorderFactory.createEmptyBorder(
+                15, 20, 15, 20
+            )
+        );
+
+        JLabel brand = new JLabel("AMUSEMENT PARK");
+
+        brand.setForeground(GOLD);
+
+        brand.setFont(
+            new Font("Segoe UI", Font.BOLD, 11)
+        );
+
+        JLabel title = new JLabel("Ваш заказ");
+
+        title.setFont(
+            new Font("Georgia", Font.BOLD, 23)
+        );
+
+        title.setForeground(PAPER);
+
+        header.add(brand);
+        header.add(Box.createVerticalStrut(5));
+        header.add(title);
+
+        ticket.add(header, BorderLayout.NORTH);
+
+        // Содержимое билета
+        JPanel body = new JPanel();
+
+        body.setBackground(PAPER);
+
+        body.setLayout(
+            new BoxLayout(body, BoxLayout.Y_AXIS)
+        );
+
+        body.setBorder(
+            BorderFactory.createEmptyBorder(
+                18, 20, 18, 20
+            )
+        );
+
+        JLabel ticketCaption =
+            sectionTitle("БИЛЕТ НА АТТРАКЦИОН");
+
+        body.add(ticketCaption);
+        body.add(Box.createVerticalStrut(10));
+
+        ticketName.setFont(
+            new Font("Georgia", Font.BOLD, 19)
+        );
+
+        ticketName.setForeground(GREEN);
+
+        ticketName.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        body.add(ticketName);
+
+        body.add(Box.createVerticalStrut(15));
+
+        body.add(
+            createSummaryRow(
+                "Цена билета", ticketPrice
+            )
+        );
+
+        body.add(Box.createVerticalStrut(8));
+
+        body.add(
+            createSummaryRow(
+                "Количество", ticketQuantity
+            )
+        );
+
+        body.add(Box.createVerticalStrut(15));
+
+        // Пунктирная линия билета
+        JPanel separator = new JPanel() {
+
+            @Override
+            protected void paintComponent(Graphics g) {
+
+                super.paintComponent(g);
+
+                Graphics2D g2 =
+                    (Graphics2D) g.create();
+
+                g2.setColor(LINE);
+
+                g2.setStroke(
+                    new BasicStroke(
+                        1.5f,
+                        BasicStroke.CAP_BUTT,
+                        BasicStroke.JOIN_MITER,
+                        10f,
+                        new float[] {5f, 4f},
+                        0f
+                    )
+                );
+
+                g2.drawLine(
+                    0, 3, getWidth(), 3
+                );
+
+                g2.dispose();
+            }
+        };
+
+        separator.setOpaque(false);
+
+        separator.setPreferredSize(
+            new Dimension(200, 8)
+        );
+
+        separator.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 8)
+        );
+
+        separator.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        body.add(separator);
+        body.add(Box.createVerticalStrut(12));
+
+        JLabel totalCaption =
+            new JLabel("ИТОГО К ОПЛАТЕ");
+
+        totalCaption.setForeground(MUTED);
+
+        body.add(totalCaption);
+
+        totalLabel.setFont(
+            new Font("Georgia", Font.BOLD, 30)
+        );
+
+        totalLabel.setForeground(GREEN);
+
+        body.add(totalLabel);
+        body.add(Box.createVerticalStrut(12));
+
+        // Статус проверки
+        statusLabel.setOpaque(true);
+
+        statusLabel.setBackground(BEIGE);
+        statusLabel.setForeground(MUTED);
+
+        statusLabel.setBorder(
+            BorderFactory.createEmptyBorder(
+                10, 10, 10, 10
+            )
+        );
+
+        statusLabel.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        statusLabel.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 55)
+        );
+
+        body.add(statusLabel);
+        body.add(Box.createVerticalStrut(15));
+
+        JLabel paymentCaption =
+            new JLabel("Способ оплаты");
+
+        paymentCaption.setForeground(MUTED);
+
+        body.add(paymentCaption);
+        body.add(Box.createVerticalStrut(5));
+
+        paymentBox.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        paymentBox.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 36)
+        );
+
+        body.add(paymentBox);
+
+        body.add(Box.createVerticalGlue());
+
+        body.add(Box.createVerticalStrut(15));
+
+        JButton saleButton =
+            new JButton("Оформить продажу");
+
+        saleButton.setBackground(RED);
+        saleButton.setForeground(Color.WHITE);
+
+        saleButton.setFont(
+            new Font("Segoe UI", Font.BOLD, 14)
+        );
+
+        saleButton.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        saleButton.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 42)
+        );
+
         saleButton.addActionListener(
             e -> registerSale()
         );
 
-        updateVisitorRows();
-        loadAttractions();
+        body.add(saleButton);
+
+        JScrollPane scroll = new JScrollPane(body);
+
+        scroll.setBorder(null);
+
+        scroll.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        scroll.getVerticalScrollBar()
+            .setUnitIncrement(16);
+
+        ticket.add(scroll, BorderLayout.CENTER);
+
+        return ticket;
+    }
+
+    // Заголовок раздела
+    private JLabel sectionTitle(String text) {
+
+        JLabel label = new JLabel(text);
+
+        label.setFont(
+            new Font("Segoe UI", Font.BOLD, 12)
+        );
+
+        label.setForeground(RED);
+
+        label.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        return label;
+    }
+
+    // Добавление поля формы
+    private void addField(
+        JPanel panel,
+        int row,
+        String title,
+        JComponent component
+    ) {
+
+        GridBagConstraints c =
+            new GridBagConstraints();
+
+        c.gridy = row;
+
+        c.insets = new Insets(5, 0, 5, 10);
+
+        c.anchor = GridBagConstraints.WEST;
+
+        c.gridx = 0;
+        c.weightx = 0;
+
+        JLabel label = new JLabel(title);
+
+        label.setForeground(MUTED);
+
+        panel.add(label, c);
+
+        c.gridx = 1;
+        c.weightx = 1;
+
+        c.fill = GridBagConstraints.HORIZONTAL;
+
+        component.setForeground(GREEN);
+
+        panel.add(component, c);
+    }
+
+    // Строка итоговой информации
+    private JPanel createSummaryRow(
+        String title,
+        JLabel value
+    ) {
+
+        JPanel row = new JPanel(
+            new BorderLayout(5, 0)
+        );
+
+        row.setOpaque(false);
+
+        JLabel label = new JLabel(title);
+
+        label.setForeground(MUTED);
+
+        value.setForeground(GREEN);
+
+        row.add(label, BorderLayout.WEST);
+        row.add(value, BorderLayout.EAST);
+
+        row.setAlignmentX(
+            Component.LEFT_ALIGNMENT
+        );
+
+        row.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 25)
+        );
+
+        return row;
+    }
+
+    // Сброс результата при изменении заказа
+    private void resetCalculation() {
+
+        totalLabel.setText("-");
+
+        statusLabel.setText("Ожидает проверки");
+
+        statusLabel.setBackground(BEIGE);
+        statusLabel.setForeground(MUTED);
+    }
+
+    // Отображение успешной проверки
+    private void showCalculation(int total) {
+
+        totalLabel.setText(total + " ₽");
+
+        statusLabel.setText(
+            "Ограничения соблюдены"
+        );
+
+        statusLabel.setBackground(
+            new Color(220, 231, 215)
+        );
+
+        statusLabel.setForeground(SUCCESS);
     }
 
     // Получение списка аттракционов
@@ -230,13 +731,16 @@ public class SalePanel extends JPanel {
         Attraction attraction =
             (Attraction) attractionBox.getSelectedItem();
 
-        totalLabel.setText("-");
+        resetCalculation();
 
         if (attraction == null) {
 
             priceLabel.setText("-");
             restrictionsLabel.setText("-");
             availabilityLabel.setText("-");
+
+            ticketName.setText("-");
+            ticketPrice.setText("-");
 
             return;
         }
@@ -255,6 +759,25 @@ public class SalePanel extends JPanel {
             attraction.isAvailable()
                 ? "Доступен"
                 : "Недоступен"
+        );
+
+        availabilityLabel.setForeground(
+            attraction.isAvailable()
+                ? SUCCESS
+                : RED
+        );
+
+        String name = attraction.getName()
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;");
+
+        ticketName.setText(
+            "<html>" + name + "</html>"
+        );
+
+        ticketPrice.setText(
+            attraction.getPrice() + " ₽"
         );
     }
 
@@ -284,7 +807,11 @@ public class SalePanel extends JPanel {
             });
         }
 
-        totalLabel.setText("-");
+        ticketQuantity.setText(
+            String.valueOf(quantity)
+        );
+
+        resetCalculation();
     }
 
     // Получение данных посетителей из таблицы
@@ -362,7 +889,7 @@ public class SalePanel extends JPanel {
     // Проверка ограничений и расчёт стоимости
     private void calculateSale() {
 
-        totalLabel.setText("-");
+        resetCalculation();
 
         try {
 
@@ -382,13 +909,7 @@ public class SalePanel extends JPanel {
                 attraction, visitors
             );
 
-            totalLabel.setText(total + " руб.");
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Все ограничения соблюдены.\n"
-                + "Стоимость: " + total + " руб."
-            );
+            showCalculation(total);
 
         } catch (Exception e) {
 
@@ -399,7 +920,7 @@ public class SalePanel extends JPanel {
     // Регистрация продажи в PostgreSQL
     private void registerSale() {
 
-        totalLabel.setText("-");
+        resetCalculation();
 
         try {
 
@@ -420,7 +941,7 @@ public class SalePanel extends JPanel {
                 attraction, visitors
             );
 
-            totalLabel.setText(total + " руб.");
+            showCalculation(total);
 
             String payment =
                 (String) paymentBox.getSelectedItem();
@@ -473,6 +994,16 @@ public class SalePanel extends JPanel {
 
     // Отображение ошибок
     private void showError(String message) {
+
+        totalLabel.setText("-");
+
+        statusLabel.setText("Проверка не пройдена");
+
+        statusLabel.setBackground(
+            new Color(241, 215, 203)
+        );
+
+        statusLabel.setForeground(RED);
 
         JOptionPane.showMessageDialog(
             this,
