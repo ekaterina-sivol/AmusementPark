@@ -668,12 +668,30 @@ public class AttractionPanel extends JPanel {
                         continue;
                     }
 
-                    if (price <= 0 || age < 0 || height < 0) {
+                     if (price <= 0) {
 
                         showError(
-                            "Цена должна быть больше нуля. "
-                            + "Возраст и рост не могут "
-                            + "быть отрицательными."
+                            "Цена должна быть больше нуля."
+                        );
+
+                        continue;
+                    }
+
+                    if (age < 0 || age > 120) {
+
+                        showError(
+                            "Минимальный возраст должен быть "
+                            + "от 0 до 120 лет."
+                        );
+
+                        continue;
+                    }
+
+                    if (height < 0 || height > 230) {
+
+                        showError(
+                            "Минимальный рост должен быть "
+                            + "от 0 до 230 см."
                         );
 
                         continue;
