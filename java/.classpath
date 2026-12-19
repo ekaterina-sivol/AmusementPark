@@ -7,5 +7,6 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="lib" path="lib/postgresql-42.7.5.jar"/>
+	<classpathentry kind="lib" path="lib/flatlaf-3.5.4.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
